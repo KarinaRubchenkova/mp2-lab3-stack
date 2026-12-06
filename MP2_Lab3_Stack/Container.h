@@ -10,7 +10,7 @@ class Container {
 	size_t count;
 public:
 	Container(int _size = 10) {
-		if (_size <= 0) { throw "Size < 0"; }
+		if (_size <= 0) { throw "Size <= 0"; }
 		size = _size;
 		count = 0;
 		pMem = new T[size];
@@ -99,7 +99,7 @@ public:
 	int get_count() const noexcept {
 		return static_cast<int>(count);
 	}
-	int get_size(){
+	int get_size() const noexcept {
 		return size;
 	}
 	bool operator==(const Container& c) const {
