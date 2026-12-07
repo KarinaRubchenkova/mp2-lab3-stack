@@ -12,6 +12,7 @@
 доп задание: оформить графический  интерфейс. Установить штуки для графического интерфейса 
 
 */
+/*доп задание: графический интерфейс. для sin(x) задавать диапазон, а по нему будет строится график в окне*/
 class Calculator {
 	std::string infix, postfix;
 	Container<Token> inf_cont, post_cont;
@@ -91,6 +92,26 @@ private:
 				i++;
 				continue;
 			}
+			std::string name;
+			if (std::isalpha(infix[i])) {
+				while (i < infix.size() && std::isalpha(infix[i])) {
+					name += infix[i];
+					i++;
+				}
+				if (i >= infix.size() || infix[i] != '(') {
+					throw "Error";
+				}
+				if (name != "sin" && name != "cos" &&
+					name != "tg" && name != "ctg" &&
+					name != "ln" && name != "exp") {
+					throw "Error";
+				}
+				Token t;
+				t.type = Function;
+				t.str = name;
+				inf_cont.push_back(t);
+				continue;
+			}
 			throw "Error";
 		}
 		if (inf_cont.get_count() == 1 ||
@@ -99,7 +120,7 @@ private:
 		}
 		inf_cont.push_back(Token{ CloseBr, ")", 0.0, 10 });
 	}
-	void apply_op() {
+	void calculate_operation() {
 
 		if (oper.IsEmpty()) { throw "Error"; }
 		Token t = oper.Pop();
@@ -123,36 +144,41 @@ private:
 		}
 		num.Push(res);
 	}
-
-	double calc_postfix() {
-		num.Clear_Stack();
-		for (int i = 0; i < post_cont.get_size(); i++) {
-			if (post_cont[i].type == Number) {
-				num.Push(post_cont[i].val);
-				continue;
+	void calculate_function() {
+		if (oper.IsEmpty()) { throw "Error"; }
+		Token t = oper.Pop();
+		if (num.IsEmpty()) { throw "Error"; }
+		double arg = num.Pop();
+		double res;
+		if (t.type == Function) {
+			if (t.str == "sin") {
+				res = std::sin(arg);
 			}
-			double res = 0.0;
-			if (post_cont[i].type == Oper) {
-				double op_2 = num.Pop();
-				double op_1 = num.Pop();
-				if (post_cont[i].str == "+") {
-					res = op_2 + op_1;
-				}
-				if (post_cont[i].str == "-") {
-					res = op_2 - op_1;
-				}
-				if (post_cont[i].str == "*") {
-					res = op_2 * op_1;
-				}
-				if (post_cont[i].str == "/") {
-					res = op_2 / op_1;
-				}
-				if (post_cont[i].str == "^") {
-					res = pow(op_2,op_1);
-				}
-				num.Push(res);
+			else if (t.str == "cos"){
+				res = std::cos(arg);
 			}
+			else if (t.str == "tg") {
+				if (std::abs(std::cos(arg)) <= 1e-12) { throw "Error"; }
+				res = std::tan(arg);
+			}
+			else if (t.str == "ctg") {
+				if (std::abs(std::tan(arg)) <= 1e-12) { throw "Error"; }
+				else { res = 1.0 / std::tan(arg); }
+			}
+			else if (t.str == "ln") {
+				if (arg <= 0) { throw "Error"; }
+				else { res = std::log(arg); }
+			}
+			else if (t.str == "exp") {
+				res = std::exp(arg);
+			}
+			else{ throw "Error"; }
 		}
+		else { throw "Error"; }
+		if (!std::isfinite(res)) {
+			throw "Error";
+		}
+		num.Push(res);
 	}
 public:
 	void set_infix(std::string str) {
@@ -170,15 +196,19 @@ public:
 			else if (inf_cont[i].type == Number) { num.Push(inf_cont[i].val);}
 			else if (inf_cont[i].type == CloseBr) { 
 				while (!oper.IsEmpty() && oper.Top().type != OpenBr) {
-					apply_op();
+					calculate_operation();
 				}
 				if (oper.IsEmpty()) { throw "Error"; }
 				oper.Pop();
+				if (!oper.IsEmpty() && oper.Top().type == Function) { calculate_function(); }
 			}
 			else if (inf_cont[i].type == Oper) {
 				while (!oper.IsEmpty() && oper.Top().type == Oper && (inf_cont[i].priority < oper.Top().priority ||(inf_cont[i].priority == oper.Top().priority &&inf_cont[i].str != "^"))) {
-					apply_op();
+					calculate_operation();
 				}
+				oper.Push(inf_cont[i]);
+			}
+			else if (inf_cont[i].type == Function) {
 				oper.Push(inf_cont[i]);
 			}
 			else { throw "Error"; }
