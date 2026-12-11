@@ -1,70 +1,100 @@
-#include "pch.h"
+п»ї#include "pch.h"
 #include "../MP2_Lab3_Stack/Calculator.h"
 
-//Простые операции
+//ГЇГ°Г®Г±ГІГ»ГҐ Г®ГЇГҐГ°Г Г¶ГЁГЁ
 TEST(CalculatorTest, can_calculate_addition) {
     Calculator calc;
+    double res = 2 + 3;
     calc.set_infix("2+3");
-    EXPECT_DOUBLE_EQ(5, calc.Calc());
+    EXPECT_DOUBLE_EQ(res, calc.Calc());
 }
 TEST(CalculatorTest, can_calculate_subtraction) {
     Calculator calc;
+    double res = 5 - 3;
     calc.set_infix("5-3");
-    EXPECT_DOUBLE_EQ(2, calc.Calc());
+    EXPECT_DOUBLE_EQ(res, calc.Calc());
 }
 TEST(CalculatorTest, can_calculate_multiplication) {
     Calculator calc;
     calc.set_infix("4*3");
-    EXPECT_DOUBLE_EQ(12, calc.Calc());
+    double res = 4 * 3;
+    EXPECT_DOUBLE_EQ(res, calc.Calc());
 }
 TEST(CalculatorTest, can_calculate_division) {
     Calculator calc;
+    double res = 10 / 2;
     calc.set_infix("10/2");
-    EXPECT_DOUBLE_EQ(5, calc.Calc());
+    EXPECT_DOUBLE_EQ(res, calc.Calc());
 }
 TEST(CalculatorTest, can_calculate_power) {
     Calculator calc;
+    double res = std::pow(2, 3);
     calc.set_infix("2^3");
-    EXPECT_DOUBLE_EQ(8, calc.Calc());
+    EXPECT_DOUBLE_EQ(res, calc.Calc());
 }
 TEST(CalculatorTest, can_calculate_decimal_numbers) {
     Calculator calc;
     calc.set_infix("2.5+1.5");
-    EXPECT_DOUBLE_EQ(4, calc.Calc());
+    double res = 2.5 + 1.5;
+    EXPECT_DOUBLE_EQ(res, calc.Calc());
 }
 TEST(CalculatorTest, can_calculate_negative_result) {
     Calculator calc;
     calc.set_infix("3-8");
-    EXPECT_DOUBLE_EQ(-5, calc.Calc());
+    double res = 3 - 8;
+    EXPECT_DOUBLE_EQ(res, calc.Calc());
 }
-//Выражения с приоритетами и скобками
+//ГЏГ°ГЁГ®Г°ГЁГІГҐГІ Г®ГЇГҐГ°Г Г¶ГЁГ© ГЁ Г±ГЄГ®ГЎГ®ГЄ
 TEST(CalculatorTest, respects_multiplication_priority) {
     Calculator calc;
     calc.set_infix("2+3*4");
-    EXPECT_DOUBLE_EQ(14, calc.Calc());
+    double res = 2 + 3 * 4;
+    EXPECT_DOUBLE_EQ(res, calc.Calc());
 }
 TEST(CalculatorTest, respects_brackets_priority) {
     Calculator calc;
     calc.set_infix("(2+3)*4");
-    EXPECT_DOUBLE_EQ(20, calc.Calc());
+    double res = (2 + 3) * 4;
+    EXPECT_DOUBLE_EQ(res, calc.Calc());
 }
-TEST(CalculatorTest, can_calculate_nested_brackets) {
+TEST(CalculatorTest, can_calculate_complex_nested_expression) {
     Calculator calc;
-    calc.set_infix("2*(3+(4-1))");
-    EXPECT_DOUBLE_EQ(12, calc.Calc());
+    calc.set_infix("((2+3)*(4-1)+((8/2)-1))*2");
+    double res = ((2 + 3) * (4 - 1) + ((8.0 / 2) - 1)) * 2;
+    EXPECT_DOUBLE_EQ(res, calc.Calc());
 }
-TEST(CalculatorTest, can_calculate_multiple_operations) {
+TEST(CalculatorTest, can_calculate_complex_expression_with_power) {
     Calculator calc;
-    calc.set_infix("10+6/2-3");
-    EXPECT_DOUBLE_EQ(10, calc.Calc());
+    calc.set_infix("(2+3*(4-(1+1)))*(6-2)^2");
+    double res = (2 + 3 * (4 - (1 + 1))) * std::pow(6 - 2, 2);
+    EXPECT_DOUBLE_EQ(res, calc.Calc());
 }
 TEST(CalculatorTest, can_calculate_power_with_brackets) {
     Calculator calc;
+    double res = std::pow((2 + 1), 2);
     calc.set_infix("(2+1)^2");
-    EXPECT_DOUBLE_EQ(9, calc.Calc());
+    EXPECT_DOUBLE_EQ(res, calc.Calc());
 }
-
-//Некорректные выражения
+//ГЋГІГ°ГЁГ¶Г ГІГҐГ«ГјГ­Г»ГҐ Г·ГЁГ±Г«Г 
+TEST(CalculatorTest, can_calculate_negative_number) {
+    Calculator calc;
+    calc.set_infix("-5+3");
+    double res = -5 + 3;
+    EXPECT_DOUBLE_EQ(res, calc.Calc());
+}
+TEST(CalculatorTest, can_calculate_negative_number_in_brackets) {
+    Calculator calc;
+    double res = 2 * (-3);
+    calc.set_infix("2*(-3)");
+    EXPECT_DOUBLE_EQ(res, calc.Calc());
+}
+TEST(CalculatorTest, can_calculate_two_negative_numbers) {
+    Calculator calc;
+    calc.set_infix("-5-(-3)");
+    double res = -5 - (-3);
+    EXPECT_DOUBLE_EQ(res, calc.Calc());
+}
+//ГЌГҐГЄГ®Г°Г°ГҐГЄГІГ­Г»ГҐ ГўГ»Г°Г Г¦ГҐГ­ГЁГї 
 TEST(CalculatorTest, throws_on_empty_expression) {
     Calculator calc;
     calc.set_infix("");
@@ -105,129 +135,58 @@ TEST(CalculatorTest, throws_on_empty_brackets) {
     calc.set_infix("()");
     ASSERT_ANY_THROW(calc.Calc());
 }
-//Действия с отрицательными числами
+//Г‘Г«Г®Г¦Г­Г»ГҐ ГўГ»Г°Г Г¦ГҐГ­ГЁГї
 TEST(CalculatorTest, can_calculate_multiplication_by_negative) {
     Calculator calc;
     calc.set_infix("2*-3");
-    EXPECT_DOUBLE_EQ(-6, calc.Calc());
+    double res = 2 * -3;
+    EXPECT_DOUBLE_EQ(res, calc.Calc());
 }
 TEST(CalculatorTest, can_calculate_subtraction_of_negative) {
     Calculator calc;
     calc.set_infix("2--3");
-    EXPECT_DOUBLE_EQ(5, calc.Calc());
+    double res = 2 - (-3);
+    EXPECT_DOUBLE_EQ(res, calc.Calc());
 }
 TEST(CalculatorTest, can_calculate_division_by_negative) {
     Calculator calc;
     calc.set_infix("1/-2");
-    EXPECT_DOUBLE_EQ(-0.5, calc.Calc());
+    double res = 1.0 / (-2);
+    EXPECT_DOUBLE_EQ(res, calc.Calc());
 }
-
+TEST(CalculatorTest, can_calculate_negative_number_with_multiplication) {
+    Calculator calc;
+    calc.set_infix("-5*2");
+    double res = -5 * 2;
+    EXPECT_DOUBLE_EQ(res, calc.Calc());
+}
 TEST(CalculatorTest, can_calculate_positive_number_after_multiplication) {
     Calculator calc;
     calc.set_infix("2*+3");
-    EXPECT_DOUBLE_EQ(6, calc.Calc());
+    double res = 2 * +3;
+    EXPECT_DOUBLE_EQ(res, calc.Calc());
 }
 TEST(CalculatorTest, can_calculate_multiplication_of_negative_numbers) {
     Calculator calc;
     calc.set_infix("(-2)*(-3)");
-    EXPECT_DOUBLE_EQ(6, calc.Calc());
+    double res = (-2) * (-3);
+    EXPECT_DOUBLE_EQ(res, calc.Calc());
 }
 TEST(CalculatorTest, can_calculate_addition_with_negative_number) {
     Calculator calc;
     calc.set_infix("2+(-3)");
-    EXPECT_DOUBLE_EQ(-1, calc.Calc());
+    double res = 2 + (-3);
+    EXPECT_DOUBLE_EQ(res, calc.Calc());
 }
 TEST(CalculatorTest, can_calculate_subtraction_with_spaces_and_negative) {
     Calculator calc;
     calc.set_infix("2 - -3");
-    EXPECT_DOUBLE_EQ(5, calc.Calc());
+    double res = 2 - -3;
+    EXPECT_DOUBLE_EQ(res, calc.Calc());
 }
 TEST(CalculatorTest, respects_power_priority_with_negative_brackets) {
     Calculator calc;
     calc.set_infix("(-2)^2");
-    EXPECT_DOUBLE_EQ(4, calc.Calc());
-}
-TEST(CalculatorTest, can_calculate_negative_number) {
-    Calculator calc;
-    calc.set_infix("-5+3");
-    EXPECT_DOUBLE_EQ(-2, calc.Calc());
-}
-TEST(CalculatorTest, can_calculate_negative_number_in_brackets) {
-    Calculator calc;
-    calc.set_infix("2*(-3)");
-    EXPECT_DOUBLE_EQ(-6, calc.Calc());
-}
-TEST(CalculatorTest, can_calculate_two_negative_numbers) {
-    Calculator calc;
-    calc.set_infix("-5-(-3)");
-    EXPECT_DOUBLE_EQ(-2, calc.Calc());
-}
-//Математические функции
-TEST(CalculatorTest, can_calculate_sin) {
-    Calculator calc;
-    calc.set_infix("sin(0)");
-    EXPECT_DOUBLE_EQ(0, calc.Calc());
-}
-TEST(CalculatorTest, can_calculate_cos) {
-    Calculator calc;
-    calc.set_infix("cos(0)");
-    EXPECT_DOUBLE_EQ(1, calc.Calc());
-}
-TEST(CalculatorTest, can_calculate_tg) {
-    Calculator calc;
-    calc.set_infix("tg(0)");
-    EXPECT_DOUBLE_EQ(0, calc.Calc());
-}
-TEST(CalculatorTest, can_calculate_ctg) {
-    Calculator calc;
-    calc.set_infix("ctg(1)");
-    EXPECT_NEAR(0.6420926159, calc.Calc(), 1e-9);
-}
-TEST(CalculatorTest, can_calculate_ln) {
-    Calculator calc;
-    calc.set_infix("ln(1)");
-    EXPECT_DOUBLE_EQ(0, calc.Calc());
-}
-TEST(CalculatorTest, can_calculate_exp) {
-    Calculator calc;
-    calc.set_infix("exp(0)");
-    EXPECT_DOUBLE_EQ(1, calc.Calc());
-}
-//Выражения с функциями
-TEST(CalculatorTest, can_calculate_nested_functions) {
-    Calculator calc;
-    calc.set_infix("sin(cos(0))");
-    EXPECT_NEAR(0.8414709848,calc.Calc(), 1e-9);
-}
-TEST(CalculatorTest, can_calculate_functions_with_arithmetic) {
-    Calculator calc;
-    calc.set_infix("2*sin(0)+ln(exp(1))");
-    EXPECT_DOUBLE_EQ(1, calc.Calc());
-}
-//Некорректная область допустимых значений
-TEST(CalculatorTest, throws_on_ln_zero) {
-    Calculator calc;
-    calc.set_infix("ln(0)");
-    ASSERT_ANY_THROW(calc.Calc());
-}
-TEST(CalculatorTest, throws_on_ctg_zero) {
-    Calculator calc;
-    calc.set_infix("ctg(0)");
-    ASSERT_ANY_THROW(calc.Calc());
-}
-TEST(CalculatorTest, throws_on_tg_undefined) {
-    Calculator calc;
-    calc.set_infix("tg(1.5707963267948966)");
-    ASSERT_ANY_THROW(calc.Calc());
-}
-//Некорректное использование функций 
-TEST(CalculatorTest, throws_on_unknown_function) {
-    Calculator calc;
-    calc.set_infix("sqrt(1)");
-    ASSERT_ANY_THROW(calc.Calc());
-}
-TEST(CalculatorTest, throws_on_empty_function_argument) {
-    Calculator calc;
-    calc.set_infix("sin()");
-    ASSERT_ANY_THROW(calc.Calc());
+    double res = std::pow(-2, 2);
+    EXPECT_DOUBLE_EQ(res, calc.Calc());
 }

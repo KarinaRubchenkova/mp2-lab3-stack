@@ -60,7 +60,7 @@ private:
 				double val = strtod(&infix[i], &p);
 
 				if (p == &infix[i]) {
-					throw "Error";
+					throw "Invalid number";
 				}
 
 				Token t;
@@ -99,12 +99,12 @@ private:
 					i++;
 				}
 				if (i >= infix.size() || infix[i] != '(') {
-					throw "Error";
+					throw "Invalid function syntax";
 				}
 				if (name != "sin" && name != "cos" &&
 					name != "tg" && name != "ctg" &&
 					name != "ln" && name != "exp") {
-					throw "Error";
+					throw "Unknown function";
 				}
 				Token t;
 				t.type = Function;
@@ -112,42 +112,42 @@ private:
 				inf_cont.push_back(t);
 				continue;
 			}
-			throw "Error";
+			throw "Invalid character";
 		}
 		if (inf_cont.get_count() == 1 ||
 			inf_cont[1].type == CloseBr) {
-			throw "Error";
+			throw "Empty or invalid expression";
 		}
 		inf_cont.push_back(Token{ CloseBr, ")", 0.0, 10 });
 	}
 	void calculate_operation() {
 
-		if (oper.IsEmpty()) { throw "Error"; }
+		if (oper.IsEmpty()) { throw "Missing operator"; }
 		Token t = oper.Pop();
-		if (num.IsEmpty()) { throw "Error"; }
+		if (num.IsEmpty()) { throw "Missing operand"; }
 		double right = num.Pop();
-		if (num.IsEmpty()) { throw "Error"; }
+		if (num.IsEmpty()) { throw "Missing operand"; }
 		double left = num.Pop();
 		double res;
 		if (t.str == "+") { res = left + right; }
 		else if(t.str == "-") { res = left - right; }
 		else if (t.str == "*") { res = left * right; }
 		else if (t.str == "/") {
-			if (right == 0) { throw "Error"; }
+			if (right == 0) { throw "Division by zero"; }
 			res = left / right;
 		}
 		else if (t.str == "^") { res = pow(left, right); }
-		else { throw "Error"; }
+		else { throw "Unknown operator"; }
 
 		if (!std::isfinite(res)) {
-			throw "Error";
+			throw "Result is out of range";
 		}
 		num.Push(res);
 	}
 	void calculate_function() {
-		if (oper.IsEmpty()) { throw "Error"; }
+		if (oper.IsEmpty()) { throw "Missing function"; }
 		Token t = oper.Pop();
-		if (num.IsEmpty()) { throw "Error"; }
+		if (num.IsEmpty()) { throw "Missing operand"; }
 		double arg = num.Pop();
 		double res;
 		if (t.type == Function) {
@@ -158,25 +158,25 @@ private:
 				res = std::cos(arg);
 			}
 			else if (t.str == "tg") {
-				if (std::abs(std::cos(arg)) <= 1e-12) { throw "Error"; }
+				if (std::abs(std::cos(arg)) <= 1e-12) { throw "Math domain error"; }
 				res = std::tan(arg);
 			}
 			else if (t.str == "ctg") {
-				if (std::abs(std::tan(arg)) <= 1e-12) { throw "Error"; }
+				if (std::abs(std::tan(arg)) <= 1e-12) { throw "Math domain error"; }
 				else { res = 1.0 / std::tan(arg); }
 			}
 			else if (t.str == "ln") {
-				if (arg <= 0) { throw "Error"; }
+				if (arg <= 0) { throw "Math domain error"; }
 				else { res = std::log(arg); }
 			}
 			else if (t.str == "exp") {
 				res = std::exp(arg);
 			}
-			else{ throw "Error"; }
+			else{ throw "Unknown function"; }
 		}
-		else { throw "Error"; }
+		else { throw "Unknown function"; }
 		if (!std::isfinite(res)) {
-			throw "Error";
+			throw "Result is out of range";
 		}
 		num.Push(res);
 	}
@@ -198,7 +198,7 @@ public:
 				while (!oper.IsEmpty() && oper.Top().type != OpenBr) {
 					calculate_operation();
 				}
-				if (oper.IsEmpty()) { throw "Error"; }
+				if (oper.IsEmpty()) { throw "Mismatched parentheses"; }
 				oper.Pop();
 				if (!oper.IsEmpty() && oper.Top().type == Function) { calculate_function(); }
 			}
@@ -211,14 +211,14 @@ public:
 			else if (inf_cont[i].type == Function) {
 				oper.Push(inf_cont[i]);
 			}
-			else { throw "Error"; }
+			else { throw "Invalid expression"; }
 		}
 		if (!oper.IsEmpty() || num.IsEmpty()) {
-			throw "Error";
+			throw "Invalid expression";
 		}
 		double res = num.Pop();
 		if (!num.IsEmpty()) {
-			throw "Error";
+			throw "Missing operator";
 		}
 		return res;
 	}
